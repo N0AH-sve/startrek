@@ -1,0 +1,10 @@
+episode,total_reward,length,termination_reason
+1,-289.36,153,crash
+2,-488.59,101,crash
+3,-92.76,122,crash
+4,-329.56,91,out-of-view
+5,-340.8,105,crash
+6,-133.55,93,crash
+7,-292.88,103,out-of-view
+8,-226.14,122,crash
+9,-53.21,75,crash
