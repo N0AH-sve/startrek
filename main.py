@@ -4,6 +4,7 @@ import torch.nn.functional as F
 import gymnasium as gym
 import random
 from collections import deque
+import yaml
 
 class QNetwork(torch.nn.Module):
     def __init__(self, input_size, hidden_size, output_size, nb_layers=2):
@@ -42,23 +43,68 @@ class ReplayBuffer:
         return len(self.buffer)
 
 if __name__ == "__main__":
-    INPUT_SIZE = 8
-    HIDDEN_SIZE = 256
-    OUTPUT_SIZE = 4
-    NB_LAYERS = 3
+    with open("config.yaml") as file:
+        data = yaml.load(file, Loader=yaml.FullLoader)
+    print(data)
 
-    TARGET_UPDATE_FREQ = 100
+    nn_cfg = data.get("neural-network")
+    if not nn_cfg:
+        raise ValueError("Missing neural-network section in config.yaml") 
 
-    EPSILON = 1.0
-    EPSILON_DECAY = 0.9995
-    EPSILON_MIN = 0.01
+    INPUT_SIZE = nn_cfg.get("INPUT_SIZE")
+    if not INPUT_SIZE:
+        raise ValueError("Missing INPUT_SIZE in neural-network section of config.yaml")
+    HIDDEN_SIZE = nn_cfg.get("NB_NEURONS")
+    if not HIDDEN_SIZE:
+        raise ValueError("Missing NB_NEURONS in neural-network section of config.yaml")
+    OUTPUT_SIZE = nn_cfg.get("OUTPUT_SIZE")
+    if not OUTPUT_SIZE:
+        raise ValueError("Missing OUTPUT_SIZE in neural-network section of config.yaml")
+    NB_LAYERS = nn_cfg.get("NB_LAYERS")
+    if not NB_LAYERS:
+        raise ValueError("Missing NB_LAYERS in neural-network section of config.yaml")
 
-    BUFFER_CAPACITY = 50000
-    BATCH_SIZE = 64
-    MIN_BUFFER_SIZE = 1000
+    train_cfg = data.get("training")
+
+    TARGET_UPDATE_FREQ = train_cfg.get("TARGET_UPDATE_FREQ")
+    if not TARGET_UPDATE_FREQ:
+        raise ValueError("Missing TARGET_UPDATE_FREQ in training section of config.yaml")
+
+    espilong_cfg = train_cfg.get("epsilon-greedy")
+    EPSILON = espilong_cfg.get("EPSILON")
+    if not EPSILON:
+        raise ValueError("Missing EPSILON in epsilon-greedy section of training section in config.yaml")
+    EPSILON_DECAY = espilong_cfg.get("EPSILON_DECAY")
+    if not EPSILON_DECAY:
+        raise ValueError("Missing EPSILON_DECAY in epsilon-greedy section of training section in config.yaml")
+    EPSILON_MIN = espilong_cfg.get("EPSILON_MIN")
+    if not EPSILON_MIN:
+        raise ValueError("Missing EPSILON_MIN in epsilon-greedy section of training section in config.yaml")
+
+    buffer_cfg = train_cfg.get("buffer")
+    BUFFER_CAPACITY = buffer_cfg.get("BUFFER_CAPACITY")
+    if not BUFFER_CAPACITY:
+        raise ValueError("Missing BUFFER_CAPACITY in buffer section of training section in config.yaml")
+    BATCH_SIZE = buffer_cfg.get("BATCH_SIZE")
+    if not BATCH_SIZE:
+        raise ValueError("Missing BATCH_SIZE in buffer section of training section in config.yaml")
+    MIN_BUFFER_SIZE = buffer_cfg.get("MIN_BUFFER_SIZE")
+    if not MIN_BUFFER_SIZE:
+        raise ValueError("Missing MIN_BUFFER_SIZE in buffer section of training section in config.yaml")
+
+    NB_EPISODES = train_cfg.get("MAX_EPISODES")
+    if not NB_EPISODES:
+        raise ValueError("Missing MAX_EPISODES in training section of config.yaml")
+    if NB_EPISODES <= 0:
+        raise ValueError("MAX_EPISODES must be greater than 0 in training section of config.yaml")
+    NB_VIDEOS = train_cfg.get("NB_VIDEOS")
+    if not NB_VIDEOS:
+        raise ValueError("Missing NB_VIDEOS in training section of config.yaml")
 
     replay_buffer = ReplayBuffer(BUFFER_CAPACITY)
-    gamma = 0.99
+    gamma = train_cfg.get("GAMMA")
+    if not gamma:
+        raise ValueError("Missing GAMMA in training section of config.yaml")
 
     q_model = QNetwork(INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE, NB_LAYERS)
     target_model = QNetwork(INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE, NB_LAYERS)
@@ -73,7 +119,7 @@ if __name__ == "__main__":
 
     state, info = env.reset(seed=42)
 
-    for i in range(1, 100000):
+    for i in range(1, NB_EPISODES):
         input_tensor = torch.tensor(state, dtype=torch.float32).unsqueeze(0)
 
         if random.random() < EPSILON:
@@ -111,7 +157,7 @@ if __name__ == "__main__":
 
         EPSILON = max(EPSILON_MIN, EPSILON * EPSILON_DECAY)
 
-        if i % 1000 == 0:
+        if i % (NB_EPISODES // NB_VIDEOS) == 0:
             print(f"Step: {i}, Epsilon: {EPSILON:.3f}")
 
     env.close()
