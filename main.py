@@ -158,72 +158,78 @@ if __name__ == "__main__":
     with open("config.yaml") as file:
         data = yaml.safe_load(file)
     nn_cfg = data.get("neural-network")
-    if not nn_cfg:
+    if nn_cfg is None:
         raise ValueError("Missing neural-network section in config.yaml") 
 
     INPUT_SIZE = nn_cfg.get("INPUT_SIZE")
-    if not INPUT_SIZE:
+    if INPUT_SIZE is None:
         raise ValueError("Missing INPUT_SIZE in neural-network section of config.yaml")
     HIDDEN_SIZE = nn_cfg.get("NB_NEURONS")
-    if not HIDDEN_SIZE:
+    if HIDDEN_SIZE is None:
         raise ValueError("Missing NB_NEURONS in neural-network section of config.yaml")
     OUTPUT_SIZE = nn_cfg.get("OUTPUT_SIZE")
-    if not OUTPUT_SIZE:
+    if OUTPUT_SIZE is None:
         raise ValueError("Missing OUTPUT_SIZE in neural-network section of config.yaml")
     NB_LAYERS = nn_cfg.get("NB_LAYERS")
-    if not NB_LAYERS:
+    if NB_LAYERS is None:
         raise ValueError("Missing NB_LAYERS in neural-network section of config.yaml")
 
     train_cfg = data.get("training")
+    if train_cfg is None:
+        raise ValueError("Missing training section in config.yaml")
 
     TARGET_UPDATE_FREQ = train_cfg.get("TARGET_UPDATE_FREQ")
-    if not TARGET_UPDATE_FREQ:
+    if TARGET_UPDATE_FREQ is None:
         raise ValueError("Missing TARGET_UPDATE_FREQ in training section of config.yaml")
 
     epsilon_cfg = train_cfg.get("epsilon-greedy")
+    if epsilon_cfg is None:
+        raise ValueError("Missing epsilon-greedy section in training section of config.yaml")
     EPSILON_START = epsilon_cfg.get("EPSILON_START")
-    if not EPSILON_START:
+    if EPSILON_START is None:
         raise ValueError("Missing EPSILON_START in epsilon-greedy section of training section in config.yaml")
     EPSILON_DECAY = epsilon_cfg.get("EPSILON_DECAY")
-    if not EPSILON_DECAY:
+    if EPSILON_DECAY is None:
         raise ValueError("Missing EPSILON_DECAY in epsilon-greedy section of training section in config.yaml")
     EPSILON_MIN = epsilon_cfg.get("EPSILON_MIN")
-    if not EPSILON_MIN:
+    if EPSILON_MIN is None:
         raise ValueError("Missing EPSILON_MIN in epsilon-greedy section of training section in config.yaml")
 
     buffer_cfg = train_cfg.get("buffer")
+    if buffer_cfg is None:
+        raise ValueError("Missing buffer section in training section of config.yaml")
     BUFFER_CAPACITY = buffer_cfg.get("BUFFER_CAPACITY")
-    if not BUFFER_CAPACITY:
+    if BUFFER_CAPACITY is None:
         raise ValueError("Missing BUFFER_CAPACITY in buffer section of training section in config.yaml")
     BATCH_SIZE = buffer_cfg.get("BATCH_SIZE")
-    if not BATCH_SIZE:
+    if BATCH_SIZE is None:
         raise ValueError("Missing BATCH_SIZE in buffer section of training section in config.yaml")
     MIN_BUFFER_SIZE = buffer_cfg.get("MIN_BUFFER_SIZE")
-    if not MIN_BUFFER_SIZE:
+    if MIN_BUFFER_SIZE is None:
         raise ValueError("Missing MIN_BUFFER_SIZE in buffer section of training section in config.yaml")
 
     NB_EPISODES = train_cfg.get("MAX_EPISODES")
-    if not NB_EPISODES:
+    if NB_EPISODES is None:
         raise ValueError("Missing MAX_EPISODES in training section of config.yaml")
     if NB_EPISODES <= 0:
         raise ValueError("MAX_EPISODES must be greater than 0 in training section of config.yaml")
     NB_VIDEOS = train_cfg.get("NB_VIDEOS")
-    if not NB_VIDEOS:
+    if NB_VIDEOS is None:
         raise ValueError("Missing NB_VIDEOS in training section of config.yaml")
     
     LR = 3e-4
-    if not LR:
+    if LR is None:
         raise ValueError("Missing LR in training section of config.yaml")
     if LR <= 0:
         raise ValueError("LR must be greater than 0 in training section of config.yaml")
     print(f"LR: {LR}")
     
     TAU = train_cfg.get("TAU")
-    if not TAU:
+    if TAU is None:
         raise ValueError("Missing TAU in training section of config.yaml")
 
     GAMMA = train_cfg.get("GAMMA")
-    if not GAMMA:
+    if GAMMA is None:
         raise ValueError("Missing GAMMA in training section of config.yaml")
 
     q_model = QNetwork(INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE, NB_LAYERS).to(device)
