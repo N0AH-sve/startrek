@@ -58,7 +58,7 @@ steps_done = 0
 def select_action(state, policy_net, action_space):
     global steps_done
     sample = random.random()
-    eps_threshold = EPSILON_MIN + (EPSILON - EPSILON_MIN) * \
+    eps_threshold = EPSILON_MIN + (EPSILON_START - EPSILON_MIN) * \
         math.exp(-1. * steps_done / EPSILON_DECAY)
     steps_done += 1
     if sample > eps_threshold:
@@ -156,8 +156,7 @@ if __name__ == "__main__":
     )
 
     with open("config.yaml") as file:
-        data = yaml.load(file, Loader=yaml.FullLoader)
-
+        data = yaml.safe_load(file)
     nn_cfg = data.get("neural-network")
     if not nn_cfg:
         raise ValueError("Missing neural-network section in config.yaml") 
@@ -182,9 +181,9 @@ if __name__ == "__main__":
         raise ValueError("Missing TARGET_UPDATE_FREQ in training section of config.yaml")
 
     epsilon_cfg = train_cfg.get("epsilon-greedy")
-    EPSILON = epsilon_cfg.get("EPSILON")
-    if not EPSILON:
-        raise ValueError("Missing EPSILON in epsilon-greedy section of training section in config.yaml")
+    EPSILON_START = epsilon_cfg.get("EPSILON_START")
+    if not EPSILON_START:
+        raise ValueError("Missing EPSILON_START in epsilon-greedy section of training section in config.yaml")
     EPSILON_DECAY = epsilon_cfg.get("EPSILON_DECAY")
     if not EPSILON_DECAY:
         raise ValueError("Missing EPSILON_DECAY in epsilon-greedy section of training section in config.yaml")
@@ -265,7 +264,7 @@ if __name__ == "__main__":
         
             print_interval = NB_EPISODES // NB_VIDEOS
             if print_interval > 0 and i % print_interval == 0:
-                print(f"Step: {i}, Epsilon: {EPSILON:.3f}")
+                print(f"Step: {i}, Epsilon: {EPSILON_START:.3f}")
             if done:
                 episode_durations.append(t + 1)
                 plot_durations()
@@ -277,5 +276,5 @@ if __name__ == "__main__":
         'q_model_state_dict': q_model.state_dict(),
         'target_model_state_dict': target_model.state_dict(),
         'optimizer_state_dict': optimizer.state_dict(),
-        'epsilon': EPSILON,
+        'epsilon': EPSILON_START,
     }, 'dqn_lunar_lander.pth')
