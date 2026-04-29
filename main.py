@@ -3,8 +3,13 @@ import torch.nn as nn
 import torch.nn.functional as F
 import gymnasium as gym
 import random
-from collections import deque
+from collections import namedtuple, deque
 import yaml
+import math
+from itertools import count
+import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
 
 class QNetwork(torch.nn.Module):
     def __init__(self, input_size, hidden_size, output_size, nb_layers=2):
@@ -20,32 +25,138 @@ class QNetwork(torch.nn.Module):
             x = F.relu(layer(x))
         return self.layers[-1](x)
 
+
+Transition = namedtuple('Transition',
+                        ('state', 'action', 'next_state', 'reward', 'done'))
+
 class ReplayBuffer:
     def __init__(self, capacity):
         self.buffer = deque(maxlen=capacity)
 
     # FIX: Added 'done' flag
     def push(self, state, action, reward, next_state, done):
-        self.buffer.append((state, action, reward, next_state, done))
+        self.buffer.append(Transition(state, action, next_state, reward, done))
 
+    # def sample(self, batch_size):
+    #     batch = random.sample(self.buffer, batch_size)
+    #     states, actions, rewards, next_states, dones = zip(*batch)
+    #     return (
+    #         torch.stack(states).to(device),
+    #         torch.stack(actions).to(device),
+    #         torch.stack(rewards).to(device),
+    #         next_states,  # Keep as tuple so None values can be detected
+    #         torch.tensor(dones, dtype=torch.float32, device=device)
+    #     )
     def sample(self, batch_size):
-        batch = random.sample(self.buffer, batch_size)
-        states, actions, rewards, next_states, dones = zip(*batch)
-        return (
-            torch.tensor(states, dtype=torch.float32),
-            torch.tensor(actions, dtype=torch.long),
-            torch.tensor(rewards, dtype=torch.float32),
-            torch.tensor(next_states, dtype=torch.float32),
-            torch.tensor(dones, dtype=torch.float32) # FIX: Return dones
-        )
+        return random.sample(self.buffer, batch_size)
 
     def __len__(self):
         return len(self.buffer)
 
+steps_done = 0
+
+def select_action(state, policy_net, action_space):
+    global steps_done
+    sample = random.random()
+    eps_threshold = EPSILON_MIN + (EPSILON - EPSILON_MIN) * \
+        math.exp(-1. * steps_done / EPSILON_DECAY)
+    steps_done += 1
+    if sample > eps_threshold:
+        with torch.no_grad():
+            return policy_net(state).max(1).indices.view(1, 1)
+    else:
+        return torch.tensor([[action_space.sample()]], device=device, dtype=torch.long)
+
+def optimize_model():
+    if len(replay_buffer) < BATCH_SIZE:
+        return
+    transitions = replay_buffer.sample(BATCH_SIZE)
+    # Transpose the batch (see https://stackoverflow.com/a/19343/3343043 for
+    # detailed explanation). This converts batch-array of Transitions
+    # to Transition of batch-arrays.
+    batch = Transition(*zip(*transitions))
+
+    # Compute a mask of non-final states and concatenate the batch elements
+    # (a final state would've been the one after which simulation ended)
+    non_final_mask = torch.tensor(tuple(map(lambda s: s is not None,
+                                          batch.next_state)), device=device, dtype=torch.bool)
+    non_final_next_states = torch.cat([s for s in batch.next_state
+                                                if s is not None])
+    state_batch = torch.cat(batch.state)
+    action_batch = torch.cat(batch.action)
+    reward_batch = torch.cat(batch.reward)
+
+    # Compute Q(s_t, a) - the model computes Q(s_t), then we select the
+    # columns of actions taken. These are the actions which would've been taken
+    # for each batch state according to policy_net
+    state_action_values = q_model(state_batch).gather(1, action_batch)
+
+    # Compute V(s_{t+1}) for all next states.
+    # Expected values of actions for non_final_next_states are computed based
+    # on the "older" target_net; selecting their best reward with max(1).values
+    # This is merged based on the mask, such that we'll have either the expected
+    # state value or 0 in case the state was final.
+    next_state_values = torch.zeros(BATCH_SIZE, device=device)
+    with torch.no_grad():
+        next_state_values[non_final_mask] = target_model(non_final_next_states).max(1).values
+    # Compute the expected Q values
+    expected_state_action_values = (next_state_values * GAMMA) + reward_batch
+
+    # Compute Huber loss
+    criterion = nn.SmoothL1Loss()
+    loss = criterion(state_action_values, expected_state_action_values.unsqueeze(1))
+
+    # Optimize the model
+    optimizer.zero_grad()
+    loss.backward()
+    # In-place gradient clipping
+    torch.nn.utils.clip_grad_value_(q_model.parameters(), 100)
+    optimizer.step()
+
+episode_durations = []
+
+
+def plot_durations(show_result=False):
+    plt.figure(1)
+    durations_t = torch.tensor(episode_durations, dtype=torch.float)
+    if show_result:
+        plt.title('Result')
+    else:
+        plt.clf()
+        plt.title('Training...')
+    plt.xlabel('Episode')
+    plt.ylabel('Duration')
+    plt.plot(durations_t.numpy())
+    if len(durations_t) >= 100:
+        means = durations_t.unfold(0, 100, 1).mean(1).view(-1)
+        means = torch.cat((torch.zeros(99), means))
+        plt.plot(means.numpy())
+
+    plt.pause(0.001)
+    if is_ipython:
+        if not show_result:
+            display.display(plt.gcf())
+            display.clear_output(wait=True)
+        else:
+            display.display(plt.gcf())
+
 if __name__ == "__main__":
+
+    is_ipython = 'inline' in matplotlib.get_backend()
+    if is_ipython:
+        from IPython import display
+    
+    plt.ion()
+
+    # if GPU is to be used
+    device = torch.device(
+        "cuda" if torch.cuda.is_available() else
+        "mps" if torch.backends.mps.is_available() else
+        "cpu"
+    )
+
     with open("config.yaml") as file:
         data = yaml.load(file, Loader=yaml.FullLoader)
-    print(data)
 
     nn_cfg = data.get("neural-network")
     if not nn_cfg:
@@ -70,14 +181,14 @@ if __name__ == "__main__":
     if not TARGET_UPDATE_FREQ:
         raise ValueError("Missing TARGET_UPDATE_FREQ in training section of config.yaml")
 
-    espilong_cfg = train_cfg.get("epsilon-greedy")
-    EPSILON = espilong_cfg.get("EPSILON")
+    epsilon_cfg = train_cfg.get("epsilon-greedy")
+    EPSILON = epsilon_cfg.get("EPSILON")
     if not EPSILON:
         raise ValueError("Missing EPSILON in epsilon-greedy section of training section in config.yaml")
-    EPSILON_DECAY = espilong_cfg.get("EPSILON_DECAY")
+    EPSILON_DECAY = epsilon_cfg.get("EPSILON_DECAY")
     if not EPSILON_DECAY:
         raise ValueError("Missing EPSILON_DECAY in epsilon-greedy section of training section in config.yaml")
-    EPSILON_MIN = espilong_cfg.get("EPSILON_MIN")
+    EPSILON_MIN = epsilon_cfg.get("EPSILON_MIN")
     if not EPSILON_MIN:
         raise ValueError("Missing EPSILON_MIN in epsilon-greedy section of training section in config.yaml")
 
@@ -100,65 +211,65 @@ if __name__ == "__main__":
     NB_VIDEOS = train_cfg.get("NB_VIDEOS")
     if not NB_VIDEOS:
         raise ValueError("Missing NB_VIDEOS in training section of config.yaml")
+    
+    LR = 3e-4
+    if not LR:
+        raise ValueError("Missing LR in training section of config.yaml")
+    if LR <= 0:
+        raise ValueError("LR must be greater than 0 in training section of config.yaml")
+    print(f"LR: {LR}")
+    
+    TAU = train_cfg.get("TAU")
+    if not TAU:
+        raise ValueError("Missing TAU in training section of config.yaml")
 
-    replay_buffer = ReplayBuffer(BUFFER_CAPACITY)
-    gamma = train_cfg.get("GAMMA")
-    if not gamma:
+    GAMMA = train_cfg.get("GAMMA")
+    if not GAMMA:
         raise ValueError("Missing GAMMA in training section of config.yaml")
 
-    q_model = QNetwork(INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE, NB_LAYERS)
-    target_model = QNetwork(INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE, NB_LAYERS)
+    q_model = QNetwork(INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE, NB_LAYERS).to(device)
+    target_model = QNetwork(INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE, NB_LAYERS).to(device)
     target_model.load_state_dict(q_model.state_dict())
 
     q_model.train()
     target_model.eval()
 
-    optimizer = torch.optim.Adam(q_model.parameters(), lr=1e-3)
+    optimizer = torch.optim.Adam(q_model.parameters(), lr=LR)
+    replay_buffer = ReplayBuffer(BUFFER_CAPACITY)
 
-    env = gym.make("LunarLander-v3", render_mode="human")
-
-    state, info = env.reset(seed=42)
+    env = gym.make("LunarLander-v3", render_mode="rgb_array")
 
     for i in range(1, NB_EPISODES):
-        input_tensor = torch.tensor(state, dtype=torch.float32).unsqueeze(0)
+        state, info = env.reset()
+        state = torch.tensor(state, device=device, dtype=torch.float32).unsqueeze(0)
+        for t in count():
+            q_action = select_action(state, q_model, env.action_space)
+            observation, reward, terminated, truncated, _ = env.step(q_action.item())
+            reward = torch.tensor([reward], device=device, dtype=torch.float32)
+            done = terminated or truncated
 
-        if random.random() < EPSILON:
-            q_action = env.action_space.sample()
-        else:
-            with torch.no_grad():
-                q_action = torch.argmax(q_model(input_tensor), dim=1).item()
+            if terminated:
+                next_state = None
+            else:
+                next_state = torch.tensor(observation, device=device, dtype=torch.float32).unsqueeze(0)
 
-        next_state, reward, terminated, truncated, info = env.step(q_action)
-        done = terminated or truncated
-
-        replay_buffer.push(state, q_action, reward, next_state, float(terminated))
-
-        if len(replay_buffer) >= MIN_BUFFER_SIZE:
-            states, actions, rewards, next_states, dones = replay_buffer.sample(BATCH_SIZE)
-
-            with torch.no_grad():
-                target_max = target_model(next_states).max(dim=1).values
-                target_values = rewards + gamma * target_max * (1 - dones)
-
-            q_values = q_model(states).gather(1, actions.unsqueeze(1)).squeeze(1)
-            loss = F.mse_loss(q_values, target_values)
-
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-
-        if i % TARGET_UPDATE_FREQ == 0:
-            target_model.load_state_dict(q_model.state_dict())
-
-        if done:
-            state, info = env.reset()
-        else:
+            replay_buffer.push(state, q_action, reward, next_state, float(terminated))
             state = next_state
+            optimize_model()
 
-        EPSILON = max(EPSILON_MIN, EPSILON * EPSILON_DECAY)
-
-        if i % (NB_EPISODES // NB_VIDEOS) == 0:
-            print(f"Step: {i}, Epsilon: {EPSILON:.3f}")
+            target_net_state_dict = target_model.state_dict()
+            policy_net_state_dict = q_model.state_dict()
+            for key in policy_net_state_dict:
+                target_net_state_dict[key] = policy_net_state_dict[key]*TAU + target_net_state_dict[key]*(1-TAU)
+            target_model.load_state_dict(target_net_state_dict)
+        
+            print_interval = NB_EPISODES // NB_VIDEOS
+            if print_interval > 0 and i % print_interval == 0:
+                print(f"Step: {i}, Epsilon: {EPSILON:.3f}")
+            if done:
+                episode_durations.append(t + 1)
+                plot_durations()
+                break
 
     env.close()
 
