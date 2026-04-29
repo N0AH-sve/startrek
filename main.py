@@ -237,7 +237,7 @@ if __name__ == "__main__":
     optimizer = torch.optim.Adam(q_model.parameters(), lr=LR)
     replay_buffer = ReplayBuffer(BUFFER_CAPACITY)
 
-    env = gym.make("LunarLander-v3", render_mode="rgb_array")
+    env = gym.make("LunarLander-v3")
 
     for i in range(1, NB_EPISODES):
         state, info = env.reset()
