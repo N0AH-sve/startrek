@@ -68,7 +68,7 @@ def select_action(state, policy_net, action_space):
         return torch.tensor([[action_space.sample()]], device=device, dtype=torch.long)
 
 def optimize_model():
-    if len(replay_buffer) < BATCH_SIZE:
+    if len(replay_buffer) < max(BATCH_SIZE, MIN_BUFFER_SIZE):
         return
     transitions = replay_buffer.sample(BATCH_SIZE)
     # Transpose the batch (see https://stackoverflow.com/a/19343/3343043 for
