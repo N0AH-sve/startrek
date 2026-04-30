@@ -2,3 +2,5 @@
 *.pdf
 myenv/
 *.mp4
+*.pth
+__pycache__/
