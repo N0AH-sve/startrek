@@ -1,7 +1,7 @@
 .idea/
 *.pdf
 myenv/
-*.mp4
+lunarLanderTraining/*.mp4
 *.pth
 __pycache__/
 logs/*.csv
