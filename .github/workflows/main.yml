@@ -6,22 +6,29 @@ jobs:
   test-notebooks:
     runs-on: ubuntu-latest
     steps:
-      - name: get lm
+      - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Install Python 3.9
+      - name: Install Python 3.12
         uses: actions/setup-python@v4
         with:
           python-version: '3.12'
           cache: 'pip'
 
-      - name: Install depedencies
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y swig freeglut3-dev xvfb
+
+      - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install jupyter nbval pytest nbqa ruff
-          pip install -r requirements.txt 
 
-      - name: Linting (ruf format)
+          pip install "gymnasium[box2d]==1.0.0" || pip install "gymnasium[box2d]" 
+          pip install -r requirements.txt
+
+      - name: Linting (ruff)
         run: |
           nbqa ruff . --ignore=E402
 
