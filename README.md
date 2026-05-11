@@ -55,7 +55,7 @@ training:
 ### Results
 
 <p align="center">
-  <video src="observations/1/final.mp4" width="500px" controls></video>
+  <video src="observations/1/final.gif" width="500px" controls></video>
 </p>
 
 - The curve improves after the first successful landings, then becomes unstable again.
@@ -208,7 +208,7 @@ training:
 ### Results
 
 <p align="center">
-  <video src="observations/2/final.mp4" width="500px" controls></video>
+  <video src="observations/2/final.gif" width="500px" controls></video>
 </p>
 
 - The run starts with many crashes and timeouts, then progressively shifts toward stable landings.
@@ -304,13 +304,13 @@ training:
 ### Results
 
 <p align="center">
-  <video src="observations/3/training-episode-000.mp4" width="500px" controls></video>
+  <video src="observations/3/training-episode-000.gif" width="500px" controls></video>
 </p>
 <p align="center">
-  <video src="observations/3/training-episode-200.mp4" width="500px" controls></video>
+  <video src="observations/3/training-episode-200.gif" width="500px" controls></video>
 </p>
 <p align="center">
-  <video src="observations/3/training-episode-400.mp4" width="500px" controls></video>
+  <video src="observations/3/training-episode-400.gif" width="500px" controls></video>
 </p>
 
 - The run is much more stable than the previous ones: the curve stays mostly in the positive range and the late episodes are no longer dominated by crashes.
@@ -403,19 +403,19 @@ training:
 ### Results
 
 <p align="center">
-  <video src="observations/4/training-episode-000.mp4" width="500px" controls></video>
+  <video src="observations/4/training-episode-000.gif" width="500px" controls></video>
 </p>
 <p align="center">
-  <video src="observations/4/training-episode-200.mp4" width="500px" controls></video>
+  <video src="observations/4/training-episode-200.gif" width="500px" controls></video>
 </p>
 <p align="center">
-  <video src="observations/4/training-episode-400.mp4" width="500px" controls></video>
+  <video src="observations/4/training-episode-400.gif" width="500px" controls></video>
 </p>
 <p align="center">
-  <video src="observations/4/training-episode-600.mp4" width="500px" controls></video>
+  <video src="observations/4/training-episode-600.gif" width="500px" controls></video>
 </p>
 <p align="center">
-  <video src="observations/4/training-episode-800.mp4" width="500px" controls></video>
+  <video src="observations/4/training-episode-800.gif" width="500px" controls></video>
 </p>
 
 - This is the cleanest and most stable training run in the project: the late episodes are dominated by successful landings, and the curve stays positive for long stretches.
