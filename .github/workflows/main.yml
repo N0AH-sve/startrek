@@ -17,16 +17,15 @@ jobs:
 
       - name: Install System Dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y swig freeglut3-dev xvfb
+            sudo apt-get update
+            sudo apt-get install -y swig ffmpeg freeglut3-dev xvfb
 
       - name: Install Python Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install jupyter nbval pytest nbqa ruff
-
-          pip install "gymnasium[box2d]==1.0.0" || pip install "gymnasium[box2d]" 
-          pip install -r requirements.txt
+        run : |
+            python -m pip install --upgrade pip
+            pip install jupyter nbval pytest nbqa ruff moviepy
+            pip install "gymnasium[box2d,other]"
+            pip install -r requirements.txt
 
       - name: Linting (ruff)
         run: |
