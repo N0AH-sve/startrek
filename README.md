@@ -1,7 +1,7 @@
 # Lunar Lander — Project Report and Repro Instructions
 
 # Short summary
-This repository contains an initial DQN-based agent and training instrumentation for the Gymnasium `LunarLander-v3` environment. The current implementation is in [training.ipynb](training.ipynb) and saves logs to `logs/results.csv` and model checkpoints to `dqn_lunar_lander.pth`.
+This repository contains an initial DQN-based agent and training instrumentation for the Gymnasium `LunarLander-v3` environment. The current implementation is in [training.ipynb](train.ipynb) and saves logs to `logs/results.csv` and model checkpoints to `dqn_lunar_lander.pth`.
 
 # Executive summary (what's here now)
 - Baseline components implemented:
@@ -626,7 +626,7 @@ If performance stalls below 200 by episode 700, consider:
 
 ### Running the Hyperparameter Sweep
 
-Execute cells 40–42 of [training.ipynb](training.ipynb) to reproduce the sweep. Results are saved to `logs/hyperparam_results.csv` and plotted with 4 visualizations showing:
+Execute cells 40–42 of [training.ipynb](train.ipynb) to reproduce the sweep. Results are saved to `logs/hyperparam_results.csv` and plotted with 4 visualizations showing:
 - Trial ranking by mean reward.
 - LR vs. mean reward (with batch size color-coding).
 - Epsilon decay vs. mean reward (with TAU color-coding).
