@@ -205,7 +205,7 @@ training:
 
 ### Results
 
-[![Observation 2 video preview](observations/2/final_preview.png)](observations/2/final.gif)
+![Observation 2 video](observations/2/final.gif)
 
 - The run starts with many crashes and timeouts, then progressively shifts toward stable landings.
 - The second half of training is much better than the first one, but it still contains a few sharp reward drops instead of a perfectly smooth plateau.
@@ -299,9 +299,9 @@ training:
 
 ### Results
 
-![Observation 3 video preview](observations/3/training-episode-000.gif)
-![Observation 3 video preview](observations/3/training-episode-200.gif)
-![Observation 3 video preview](observations/3/training-episode-400.gif)
+| ![000](observations/3/training-episode-0.gif) | ![200](observations/3/training-episode-200.gif) |
+|---|---|
+| ![400](observations/3/training-episode-400.gif) | |
 
 - The run is much more stable than the previous ones: the curve stays mostly in the positive range and the late episodes are no longer dominated by crashes.
 - The evaluation pass reports a **mean reward of 257**, which confirms the policy is actually usable and not just lucky during training.
@@ -392,11 +392,9 @@ training:
 
 ### Results
 
-![Observation 4 video preview](observations/4/training-episode-000.gif)
-![Observation 4 video preview](observations/4/training-episode-200.gif)
-![Observation 4 video preview](observations/4/training-episode-400.gif)
-![Observation 4 video preview](observations/4/training-episode-600.gif)
-![Observation 4 video preview](observations/4/training-episode-800.gif)
+| ![000](observations/4/training-episode-0.gif) | ![200](observations/4/training-episode-200.gif) |
+|---|---|
+| ![400](observations/4/training-episode-400.gif) | ![800](observations/4/training-episode-800.gif) |
 
 - This is the cleanest and most stable training run in the project: the late episodes are dominated by successful landings, and the curve stays positive for long stretches.
 - The overall mean reward is **193.66**, but the more relevant stability signal is the end of training: the last 100 episodes average **251.49** and the last 50 average **256.87**.
