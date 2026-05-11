@@ -54,7 +54,9 @@ training:
 
 ### Results
 
-![final.mp4](observations/1/final.mp4)
+<p align="center">
+  <video src="observations/1/final.mp4" width="500px" controls></video>
+</p>
 
 - The curve improves after the first successful landings, then becomes unstable again.
 - The agent reaches long successful stretches around the middle of the run, but the last third degrades instead of stabilizing.
@@ -205,7 +207,9 @@ training:
 
 ### Results
 
-[![Observation 2 video preview](observations/2/final_preview.png)](observations/2/final.mp4)
+<p align="center">
+  <video src="observations/2/final.mp4" width="500px" controls></video>
+</p>
 
 - The run starts with many crashes and timeouts, then progressively shifts toward stable landings.
 - The second half of training is much better than the first one, but it still contains a few sharp reward drops instead of a perfectly smooth plateau.
@@ -299,9 +303,15 @@ training:
 
 ### Results
 
-![Observation 3 video preview](observations/3/training-episode-000.mp4)
-![Observation 3 video preview](observations/3/training-episode-200.mp4)
-![Observation 3 video preview](observations/3/training-episode-400.mp4)
+<p align="center">
+  <video src="observations/3/training-episode-000.mp4" width="500px" controls></video>
+</p>
+<p align="center">
+  <video src="observations/3/training-episode-200.mp4" width="500px" controls></video>
+</p>
+<p align="center">
+  <video src="observations/3/training-episode-400.mp4" width="500px" controls></video>
+</p>
 
 - The run is much more stable than the previous ones: the curve stays mostly in the positive range and the late episodes are no longer dominated by crashes.
 - The evaluation pass reports a **mean reward of 257**, which confirms the policy is actually usable and not just lucky during training.
@@ -392,11 +402,21 @@ training:
 
 ### Results
 
-![Observation 4 video preview](observations/4/training-episode-000.mp4)
-![Observation 4 video preview](observations/4/training-episode-200.mp4)
-![Observation 4 video preview](observations/4/training-episode-400.mp4)
-![Observation 4 video preview](observations/4/training-episode-600.mp4)
-![Observation 4 video preview](observations/4/training-episode-800.mp4)
+<p align="center">
+  <video src="observations/4/training-episode-000.mp4" width="500px" controls></video>
+</p>
+<p align="center">
+  <video src="observations/4/training-episode-200.mp4" width="500px" controls></video>
+</p>
+<p align="center">
+  <video src="observations/4/training-episode-400.mp4" width="500px" controls></video>
+</p>
+<p align="center">
+  <video src="observations/4/training-episode-600.mp4" width="500px" controls></video>
+</p>
+<p align="center">
+  <video src="observations/4/training-episode-800.mp4" width="500px" controls></video>
+</p>
 
 - This is the cleanest and most stable training run in the project: the late episodes are dominated by successful landings, and the curve stays positive for long stretches.
 - The overall mean reward is **193.66**, but the more relevant stability signal is the end of training: the last 100 episodes average **251.49** and the last 50 average **256.87**.
