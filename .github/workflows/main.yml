@@ -34,4 +34,5 @@ jobs:
 
       - name: Smoke Tests
         run: |
-          pytest --nbval-lax .
+          pytest --nbval-lax train.ipynb
+          pytest --nbval-lax eval.ipynb
