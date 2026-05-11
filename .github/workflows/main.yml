@@ -1,0 +1,30 @@
+name: Jupyter CI for startrek project
+
+on: [push, pull_request]
+
+jobs:
+  test-notebooks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: get lm
+        uses: actions/checkout@v3
+
+      - name: Install Python 3.9
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+          cache: 'pip'
+
+      - name: Install depedencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install jupyter nbval pytest nbqa ruff
+          pip install -r requirements.txt 
+
+      - name: Linting (ruf format)
+        run: |
+          nbqa ruff . --ignore=E402
+
+      - name: Smoke Tests
+        run: |
+          pytest --nbval-lax notebooks/
