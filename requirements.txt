@@ -9,3 +9,4 @@ ruff
 nbqa
 pytest
 nbval
+stable_baselines3
